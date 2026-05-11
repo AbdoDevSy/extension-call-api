@@ -1,69 +1,119 @@
-// popup.js - عرض جميع المقالات من JSONPlaceholder API
+// popup.js - Get all posts (GET) and Add new post (POST)
 
 document.addEventListener('DOMContentLoaded', function() {
-    const button = document.getElementById('fetch-posts-btn');
-    const container = document.getElementById('posts-container');
+    // === عناصر واجهة المستخدم ===
+    const fetchButton = document.getElementById('fetch-posts-btn');
+    const postsContainer = document.getElementById('posts-container');
+    
+    const addButton = document.getElementById('add-post-btn');
+    const titleInput = document.getElementById('new-title');
+    const bodyInput = document.getElementById('new-body');
+    const messageDiv = document.getElementById('add-message');
 
-    button.addEventListener('click', () => {
-        // تغيير حالة الزر أثناء التحميل
-        button.textContent = '⏳ جاري التحميل...';
-        button.disabled = true;
-        container.innerHTML = '<div class="loading">⏳ جلب جميع البيانات، يرجى الانتظار...</div>';
+    // === 1. وظيفة جلب جميع المقالات (GET) ===
+    function fetchAllPosts() {
+        fetchButton.textContent = '⏳ جاري التحميل...';
+        fetchButton.disabled = true;
+        postsContainer.innerHTML = '<div class="loading">⏳ جلب البيانات...</div>';
 
-        // إرسال طلب GET إلى الـ API
         fetch('https://jsonplaceholder.typicode.com/posts')
             .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 return response.json();
             })
             .then(posts => {
-                // عرض جميع المقالات المستلمة
-                displayAllPosts(posts);
+                displayPosts(posts);
             })
             .catch(error => {
-                console.error('Error fetching data:', error);
-                container.innerHTML = `<div class="error">❌ حدث خطأ: ${error.message}<br>تأكد من اتصالك بالإنترنت.</div>`;
+                console.error('GET error:', error);
+                postsContainer.innerHTML = `<div class="error">❌ فشل الجلب: ${error.message}</div>`;
             })
             .finally(() => {
-                // إعادة الزر إلى حالته الأصلية
-                button.textContent = '📥 جلب جميع المقالات من API';
-                button.disabled = false;
+                fetchButton.textContent = '📥 جلب المقالات (GET)';
+                fetchButton.disabled = false;
             });
-    });
+    }
 
-    /**
-     * تعرض جميع المقالات المستلمة من الـ API
-     * @param {Array} posts - قائمة المقالات (متوقع 100 مقال)
-     */
-    function displayAllPosts(posts) {
+    // عرض المقالات في الحاوية
+    function displayPosts(posts) {
         if (!posts || posts.length === 0) {
-            container.innerHTML = '<div class="error">⚠️ لا توجد مقالات لعرضها.</div>';
+            postsContainer.innerHTML = '<div class="error">⚠️ لا توجد مقالات</div>';
             return;
         }
-
-        // عداد يظهر عدد المقالات التي تم جلبها
-        let htmlContent = `<div class="counter">📊 تم جلب <strong>${posts.length}</strong> مقالة بنجاح</div>`;
-
-        // حلقة لعرض كل مقالة على حدة
+        let html = `<div class="counter">📊 تم جلب <strong>${posts.length}</strong> مقالة</div>`;
         posts.forEach(post => {
-            htmlContent += `
+            html += `
                 <div class="post-item">
                     <div class="post-title">📌 ${escapeHtml(post.title)}</div>
                     <div class="post-body">${escapeHtml(post.body)}</div>
                 </div>
             `;
         });
-
-        container.innerHTML = htmlContent;
+        postsContainer.innerHTML = html;
     }
 
-    /**
-     * دالة لمنع هجمات XSS بتحويل الرموز الخاصة إلى كيانات HTML
-     * @param {string} text - النص المراد تنظيفه
-     * @returns {string} النص الآمن
-     */
+    // === 2. وظيفة إضافة مقال جديد (POST) ===
+    function addNewPost() {
+        const title = titleInput.value.trim();
+        const body = bodyInput.value.trim();
+
+        if (!title || !body) {
+            showMessage('الرجاء ملء الحقول (العنوان والمحتوى)', 'error');
+            return;
+        }
+
+        addButton.disabled = true;
+        addButton.textContent = '⏳ جاري الإرسال...';
+        showMessage('', ''); // مسح الرسائل السابقة
+
+        const newPost = {
+            title: title,
+            body: body,
+            userId: 1  // قيمة افتراضية مطلوبة من الـ API
+        };
+
+        fetch('https://jsonplaceholder.typicode.com/posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(newPost)
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            // data هو الكائن الذي أعادته الـ API (مع id جديد)
+            showMessage(`✅ تمت الإضافة بنجاح! ID: ${data.id}`, 'success');
+            // تنظيف الحقول
+            titleInput.value = '';
+            bodyInput.value = '';
+            // (اختياري) تحديث قائمة المقالات تلقائياً لرؤية المقال الجديد
+            fetchAllPosts(); // يعيد جلب جميع المقالات (لاحظ أن JSONPlaceholder لا يحتفظ بالبيانات، لكنه يحاكي النجاح)
+        })
+        .catch(error => {
+            console.error('POST error:', error);
+            showMessage(`❌ فشل الإضافة: ${error.message}`, 'error');
+        })
+        .finally(() => {
+            addButton.disabled = false;
+            addButton.textContent = '➕ إرسال POST';
+        });
+    }
+
+    // عرض رسالة مؤقتة أو دائمة أسفل نموذج الإضافة
+    function showMessage(msg, type) {
+        messageDiv.innerHTML = msg ? `<div class="message ${type}">${msg}</div>` : '';
+        if (msg && type === 'success') {
+            // إخفاء الرسالة بعد 3 ثوانٍ
+            setTimeout(() => {
+                if (messageDiv.innerHTML.includes(msg)) messageDiv.innerHTML = '';
+            }, 3000);
+        }
+    }
+
+    // === 3. دالة حماية XSS ===
     function escapeHtml(text) {
         const map = {
             '&': '&amp;',
@@ -74,4 +124,8 @@ document.addEventListener('DOMContentLoaded', function() {
         };
         return text.replace(/[&<>"']/g, function(m) { return map[m]; });
     }
+
+    // === 4. ربط الأحداث ===
+    fetchButton.addEventListener('click', fetchAllPosts);
+    addButton.addEventListener('click', addNewPost);
 });

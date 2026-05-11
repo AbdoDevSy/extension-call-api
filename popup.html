@@ -1,91 +1,184 @@
 <!DOCTYPE html>
 <html lang="ar">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Tester - All Posts</title>
+    <title>API Tester - Get & Add Posts</title>
     <style>
         body {
-            width: 500px;
+            width: 550px;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             padding: 15px;
             margin: 0;
             background-color: #f9f9f9;
         }
+
+        h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        hr {
+            margin: 15px 0;
+            border: 0;
+            border-top: 1px solid #ddd;
+        }
+
         button {
             background-color: #0066cc;
             border: none;
             color: white;
-            padding: 12px 20px;
-            text-align: center;
-            font-size: 16px;
+            padding: 10px 16px;
+            font-size: 14px;
             font-weight: bold;
-            margin-bottom: 15px;
             cursor: pointer;
             border-radius: 6px;
-            width: 100%;
             transition: background-color 0.2s;
         }
+
         button:hover {
             background-color: #0052a3;
         }
+
         button:disabled {
             background-color: #999;
             cursor: not-allowed;
         }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .add-btn:hover {
+            background-color: #218838;
+        }
+
+        .fetch-btn {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 8px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
         #posts-container {
-            max-height: 500px;
+            max-height: 400px;
             overflow-y: auto;
             border-top: 1px solid #ddd;
             padding-top: 5px;
+            margin-top: 10px;
         }
+
         .post-item {
             background-color: white;
             border: 1px solid #e0e0e0;
             border-radius: 8px;
             margin-bottom: 12px;
             padding: 12px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
+
         .post-title {
             font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 8px;
+            font-size: 15px;
+            margin-bottom: 6px;
             color: #0066cc;
         }
+
         .post-body {
-            font-size: 14px;
+            font-size: 13px;
             color: #333;
             line-height: 1.4;
         }
+
         .counter {
             background-color: #e9ecef;
-            padding: 8px;
+            padding: 6px;
             border-radius: 6px;
             text-align: center;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
         }
-        .loading {
+
+        .loading,
+        .placeholder {
             text-align: center;
             padding: 20px;
             color: #666;
         }
-        .error {
-            color: #dc3545;
-            background-color: #f8d7da;
-            padding: 10px;
-            border-radius: 6px;
-            text-align: center;
-        }
     </style>
 </head>
+
 <body>
-    <button id="fetch-posts-btn">📥 جلب جميع المقالات من API</button>
-    <div id="posts-container">
-        <div class="loading">انقر الزر لعرض البيانات</div>
+    <h3>➕ إضافة مقال جديد (POST)</h3>
+    <div class="form-group">
+        <label>العنوان:</label>
+        <input type="text" id="new-title" placeholder="أدخل عنوان المقال">
     </div>
+    <div class="form-group">
+        <label>المحتوى:</label>
+        <textarea id="new-body" placeholder="أدخل نص المقال"></textarea>
+    </div>
+    <button id="add-post-btn" class="add-btn">➕ إرسال POST</button>
+    <div id="add-message"></div>
+
+    <hr>
+
+    <h3>📥 عرض جميع المقالات</h3>
+    <button id="fetch-posts-btn" class="fetch-btn">📥 جلب المقالات (GET)</button>
+    <div id="posts-container">
+        <div class="placeholder">انقر "جلب المقالات" لعرض البيانات</div>
+    </div>
+
     <script src="popup.js"></script>
 </body>
+
 </html>
