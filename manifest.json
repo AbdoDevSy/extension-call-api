@@ -1,0 +1,14 @@
+{
+    "manifest_version": 3,
+    "name": "JSONPlaceholder API Example",
+    "version": "1.0",
+    "description": "Fetches and displays all posts from JSONPlaceholder API",
+    "permissions": [],
+    "host_permissions": [
+        "https://jsonplaceholder.typicode.com/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Fetch All Posts"
+    }
+}

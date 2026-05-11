@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Tester - All Posts</title>
+    <style>
+        body {
+            width: 500px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 15px;
+            margin: 0;
+            background-color: #f9f9f9;
+        }
+        button {
+            background-color: #0066cc;
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            cursor: pointer;
+            border-radius: 6px;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0052a3;
+        }
+        button:disabled {
+            background-color: #999;
+            cursor: not-allowed;
+        }
+        #posts-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border-top: 1px solid #ddd;
+            padding-top: 5px;
+        }
+        .post-item {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            padding: 12px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .post-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #0066cc;
+        }
+        .post-body {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.4;
+        }
+        .counter {
+            background-color: #e9ecef;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .error {
+            color: #dc3545;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <button id="fetch-posts-btn">📥 جلب جميع المقالات من API</button>
+    <div id="posts-container">
+        <div class="loading">انقر الزر لعرض البيانات</div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>
